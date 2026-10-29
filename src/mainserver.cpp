@@ -3,7 +3,7 @@
 #include <WebServer.h>
 
 bool led1_state = false;
-bool led2_state = false;
+volatile bool led2_state = false;
 bool isAPMode = true;
 
 WebServer server(80);
