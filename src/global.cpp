@@ -3,7 +3,7 @@
 float glob_temperature = 0;
 float glob_humidity    = 0;
  
-String ssid     = "ESP32-TEAMH04";  // tên AP riêng!
+String ssid     = "ESP32-TEAM04";  // tên AP riêng!
 String password = "12345678";      // >= 8 ký tự
  
 String wifi_ssid     = "";         // gán bởi /connect

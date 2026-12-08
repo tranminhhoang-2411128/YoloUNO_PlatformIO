@@ -1,45 +1,42 @@
 #include "temp_humi_monitor.h"
+
 DHT20 dht20;
-LiquidCrystal_I2C lcd(33,16,2);
+LiquidCrystal_I2C lcd(33, 16, 2);
 
+void temp_humi_monitor(void *pvParameters)
+{
+  Wire.begin(11, 12);
+  dht20.begin();
 
-void temp_humi_monitor(void *pvParameters){
+  int sample_no = 0;
+  while (1)
+  {
+    dht20.read();
+    float temperature = dht20.getTemperature();
+    float humidity = dht20.getHumidity();
 
-    Wire.begin(11, 12);
-    Serial.begin(115200);
-    dht20.begin();
-
-    while (1){
-        /* code */
-        
-        dht20.read();
-        // Reading temperature in Celsius
-        float temperature = dht20.getTemperature();
-        // Reading humidity
-        float humidity = dht20.getHumidity();
-
-        
-
-        // Check if any reads failed and exit early
-        if (isnan(temperature) || isnan(humidity)) {
-            Serial.println("Failed to read from DHT sensor!");
-            temperature = humidity =  -1;
-            //return;
-        }
-
-        //Update global variables for temperature and humidity
-        glob_temperature = temperature;
-        glob_humidity = humidity;
-
-        // Print the results
-        
-        Serial.print("Humidity: ");
-        Serial.print(humidity);
-        Serial.print("%  Temperature: ");
-        Serial.print(temperature);
-        Serial.println("°C");
-        
-        vTaskDelay(5000);
+    // Skip invalid reads so -1 is not pushed into the moving average
+    if (isnan(temperature) || isnan(humidity))
+    {
+      Serial.println("Failed to read from DHT sensor!");
+      vTaskDelay(pdMS_TO_TICKS(2000));
+      continue;
     }
-    
+
+    // Update global variables for temperature and humidity
+    glob_temperature = temperature;
+    glob_humidity = humidity;
+
+    addSample();
+
+    float t_avg = 0.0f, h_avg = 0.0f;
+    if (getAverage(&t_avg, &h_avg))
+    {
+      sample_no++;
+      Serial.printf("[#%02d] Raw: T=%.2f C, H=%.2f %% | Avg(10): T=%.2f C, H=%.2f %%\n",
+                    sample_no, glob_temperature, glob_humidity, t_avg, h_avg);
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(2000));
+  }
 }
