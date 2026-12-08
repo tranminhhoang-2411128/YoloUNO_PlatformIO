@@ -1,6 +1,7 @@
 #include "mainserver.h"
 #include <WiFi.h>
 #include <WebServer.h>
+#include "sensor_avg.h"
 
 bool led1_state = false;
 volatile bool led2_state = false;
@@ -349,9 +350,12 @@ void handleToggle()
 
 void handleSensors()
 {
-  float t = glob_temperature;
-  float h = glob_humidity;
-  String json = "{\"temp\":" + String(t) + ",\"hum\":" + String(h) + "}";
+  float t = 0.0f, h = 0.0f;
+  getAverage(&t, &h);
+  const char *h_lvl = humLevel(h);
+  String json = "{\"temp\":" + String(t, 2) +
+                ",\"hum\":" + String(h, 2) +
+                ",\"hum_level\":\"" + String(h_lvl) + "\"}";
   server.send(200, "application/json", json);
 }
 
