@@ -341,6 +341,7 @@ void startAP()
   Serial.println(WiFi.softAPIP());
   isAPMode = true;
   connecting = false;
+  isWifiConnected = false;
 }
 
 void connectToWiFi()
@@ -375,12 +376,8 @@ void main_server_task(void *pvParameters)
     if (digitalRead(BOOT_PIN) == LOW)
     {
       vTaskDelay(pdMS_TO_TICKS(100));
-      if (digitalRead(BOOT_PIN) == LOW)
-      {
-        if (!isAPMode)
-        {
-          startAP();
-        }
+      if (digitalRead(BOOT_PIN) == LOW && !isAPMode){
+        startAP();
       }
     }
 

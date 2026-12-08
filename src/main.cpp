@@ -11,7 +11,6 @@ void neo_pixel(void *pvParameters){
 
     Adafruit_NeoPixel strip(LED_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
     strip.begin();
-    // Set all pixels to off to start
     strip.clear();
     strip.show();
 
@@ -21,21 +20,7 @@ void neo_pixel(void *pvParameters){
             strip.show();          
         }
     }
-}
-
-/*
-void led_blinky(void *pvParameters) {
-  pinMode(GPIO_NUM_48, OUTPUT); // Initialize LED pin
-
-  while(1) {
-    digitalWrite(GPIO_NUM_48, HIGH); // Turn ON LED
-    vTaskDelay(1000);
-    digitalWrite(GPIO_NUM_48, LOW); // Turn OFF LED
-    vTaskDelay(1000);
-  }
-}*/
-
-void internet_task(void *pvParameters);   
+}  
 
 void internet_task(void *pvParameters)
 {
@@ -69,6 +54,5 @@ void setup() {
 }
 
 void loop() {
-  Serial.println("Hello Custom Board");
-  vTaskDelay(pdMS_TO_TICKS(1000));
+
 }
