@@ -41,10 +41,11 @@ Adafruit_NeoPixel strip(LED_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
 
 void setup() {
   // put your setup code here, to run once for task creation
-  //xTaskCreate(led_blinky, "LED Control", 2048, NULL, 2, NULL);
+  Serial.begin(115200);
+  delay(1000);
   xBinarySemaphoreNEO = xSemaphoreCreateBinary();
   xTaskCreate(neo_pixel, "NEO Control", 2048, NULL, 2, NULL);
-  //xTaskCreate(temp_humi_monitor, "TEMP and HUMI", 2048, NULL, 2, NULL);
+  xTaskCreate(temp_humi_monitor, "TEMP and HUMI", 2048, NULL, 2, NULL);
   xBinarySemaphoreInternet = xSemaphoreCreateBinary();
 
   xTaskCreate(main_server_task, "server",   8192, NULL, 2, NULL);
